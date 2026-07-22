@@ -74,7 +74,7 @@ val response = runBlocking {
 
 # 💡 Testing tip
 
-For quick manual testing, use the public test endpoint at https://amigododev.com/api/hook. It
+For quick manual testing, use the public test endpoint at https://amigododev.com/webhook-catcher. It
 accepts JSON payloads and is useful to verify requests without configuring a real service.
 
 # HTTP client
