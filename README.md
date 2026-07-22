@@ -9,9 +9,9 @@ flowchart LR
 
     Event([⚡ Event])
 
-    Builder["📝 Message Builder"]
+    Builder["🎨 Template"]
 
-    Template["🎨 Template"]
+    Template["📝 Message Builder"]
 
     Quack{{🦆 QuackHook}}
 
