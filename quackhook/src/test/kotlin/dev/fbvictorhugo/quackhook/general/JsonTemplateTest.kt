@@ -14,6 +14,7 @@ class JsonTemplateTest {
             put("s", "hello")
             put("n", 42)
             put("b", true)
+            put("raw", JsonPrimitive("raw"))
             putNull("x")
             putObject("obj") {
                 put("inner", "v")
@@ -24,6 +25,7 @@ class JsonTemplateTest {
         assertEquals(JsonPrimitive("hello"), t["s"])
         assertEquals(JsonPrimitive(42), t["n"])
         assertEquals(JsonPrimitive(true), t["b"])
+        assertEquals(JsonPrimitive("raw"), t["raw"])
         assertEquals(JsonNull, t["x"])
         val obj = t["obj"]
         assertTrue(obj is JsonObject)

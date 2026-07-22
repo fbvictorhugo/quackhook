@@ -1,49 +1,86 @@
 package dev.fbvictorhugo.quackhook.core
 
-import junit.framework.TestCase.assertNotNull
+import dev.fbvictorhugo.quackhook.transport.HttpTransport
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class QuackHookTest {
 
-    @Test
-    fun testSendDiscordWithDsl() {
-        val webhookUrl = "https://discord.com/api/webhooks/......."
-        val quackHook = QuackHook(webhookUrl)
+    /**
+     * Helper Mock Transport to avoid real network calls in unit tests.
+     */
+    private class MockTransport(
+        val response: WebhookResponse = WebhookResponse(200, "OK", ""),
+        val onPost: (url: String, body: JsonObject) -> Unit = { _, _ -> }
+    ) : HttpTransport {
+        override suspend fun post(url: String, body: JsonObject): WebhookResponse {
+            onPost(url, body)
+            return response
+        }
+    }
 
-        val response = runBlocking {
-            quackHook.send {
-                discord {
-                    username("QuackHook")
-                    content("see below for the quack")
-                    embed {
-                        title("Duck Duck")
-                        description("QuacK QuacK QuacK QuacK QuacK QuacK QuacK QuacK QuacK QuacK")
-                        color(0xFFFF00)
-                    }
-                }
+    @Test
+    fun `send with DSL should call transport with correct URL and body`() = runBlocking {
+        var capturedUrl: String? = null
+        var capturedBody: JsonObject? = null
+
+        val mockTransport = MockTransport { url, body ->
+            capturedUrl = url
+            capturedBody = body
+        }
+
+        val webhookUrl = "https://example.com/webhook"
+        val quackHook = QuackHook(webhookUrl, mockTransport)
+
+        val response = quackHook.send {
+            json {
+                put("key", "value")
             }
         }
 
-        assertNotNull(response)
+        assertEquals(200, response.code)
+        assertEquals(webhookUrl, capturedUrl)
+        assertNotNull(capturedBody)
+        assertEquals(JsonPrimitive("value"), capturedBody!!["key"])
     }
-
 
     @Test
-    fun testSendJsonWithDsl() {
-        val webhookUrl = "https://amigododev.com/api/hook/83d6d4e7418a47ba"
-        val quackHook = QuackHook(webhookUrl)
+    fun `send with explicit template should work`() = runBlocking {
+        val mockTransport = MockTransport()
+        val quackHook = QuackHook("https://example.com", mockTransport)
 
-        val response = runBlocking {
-            quackHook.send {
-                json {
-                    put("name", "DuckDuck")
-                    put("message", "QuacK QuacK QuacK QuacK QuacK QuacK QuacK QuacK QuacK QuacK")
-                }
-            }
+        val response = quackHook.send {
+            template(object : WebhookTemplate {
+                override fun toJson() = JsonObject(mapOf("test" to JsonPrimitive(true)))
+            })
         }
 
-        assertNotNull(response)
+        assertEquals(200, response.code)
     }
 
+    @Test(expected = IllegalStateException::class)
+    fun `send without configuring template should throw exception`() = runBlocking {
+        val quackHook = QuackHook("https://example.com")
+        quackHook.send {
+            // Nothing here
+        }
+        Unit
+    }
+
+    @Test
+    fun `direct send with template should work`() = runBlocking {
+        val mockTransport = MockTransport()
+        val quackHook = QuackHook("https://example.com", mockTransport)
+
+        val template = object : WebhookTemplate {
+            override fun toJson() = JsonObject(emptyMap())
+        }
+
+        val response = quackHook.send(template)
+        assertEquals(200, response.code)
+    }
 }
