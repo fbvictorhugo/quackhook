@@ -18,12 +18,12 @@ import java.time.Instant
  * Reference: https://discord.com/developers/docs/resources/webhook#execute-webhook
  */
 class DiscordBuilder {
-    private var username: String? = null
-    private var content: String? = null
-    private var avatarUrl: String? = null
-    private var tts: Boolean? = null
-    private var threadName: String? = null
-    private var allowedMentions: JsonObject? = null
+    var username: String? = null
+    var content: String? = null
+    var avatarUrl: String? = null
+    var tts: Boolean? = null
+    var threadName: String? = null
+    var allowedMentions: JsonObject? = null
     private val embeds = mutableListOf<JsonObject>()
 
     /** Set the message username that will appear in Discord. */
@@ -85,15 +85,15 @@ class DiscordBuilder {
 
     /** DSL builder for a Discord embed object. */
     class EmbedBuilder {
-        private var title: String? = null
-        private var description: String? = null
-        private var url: String? = null
-        private var color: Int? = null
-        private var timestamp: String? = null // ISO8601 timestamp
-        private var footer: JsonObject? = null
-        private var image: JsonObject? = null
-        private var thumbnail: JsonObject? = null
-        private var author: JsonObject? = null
+        var title: String? = null
+        var description: String? = null
+        var url: String? = null
+        var color: Int? = null
+        var timestamp: String? = null // ISO8601 timestamp
+        var footer: JsonObject? = null
+        var image: JsonObject? = null
+        var thumbnail: JsonObject? = null
+        var author: JsonObject? = null
         private val fields = mutableListOf<JsonObject>()
 
         /** Set the embed title. */
