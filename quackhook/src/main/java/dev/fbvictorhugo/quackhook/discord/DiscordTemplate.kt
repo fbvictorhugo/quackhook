@@ -26,41 +26,6 @@ class DiscordBuilder {
     var allowedMentions: JsonObject? = null
     private val embeds = mutableListOf<JsonObject>()
 
-    /** Set the message username that will appear in Discord. */
-    fun username(u: String) {
-        username = u
-    }
-
-    /** Set the main content text for the message. */
-    fun content(c: String) {
-        content = c
-    }
-
-    /** Set the avatar URL for the message. */
-    fun avatarUrl(url: String) {
-        avatarUrl = url
-    }
-
-    /** Set if the message should be Text-to-Speech (TTS). */
-    fun tts(enabled: Boolean) {
-        tts = enabled
-    }
-
-    /**
-     * Set the thread name (only for Forum or Media channels).
-     * This will create a new thread with this name.
-     */
-    fun threadName(name: String) {
-        threadName = name
-    }
-
-    /** Configure allowed mentions for the message. */
-    fun allowedMentions(block: AllowedMentionsBuilder.() -> Unit) {
-        val b = AllowedMentionsBuilder()
-        b.block()
-        allowedMentions = b.build()
-    }
-
     /** Add an embed using the [EmbedBuilder] DSL. */
     fun embed(block: EmbedBuilder.() -> Unit) {
         val b = EmbedBuilder()
@@ -96,71 +61,6 @@ class DiscordBuilder {
         var author: JsonObject? = null
         private val fields = mutableListOf<JsonObject>()
 
-        /** Set the embed title. */
-        fun title(t: String) {
-            title = t
-        }
-
-        /** Set the embed description. */
-        fun description(d: String) {
-            description = d
-        }
-
-        /** Set the embed URL. */
-        fun url(u: String) {
-            url = u
-        }
-
-        /** Set the embed color (RGB integer). */
-        fun color(c: Int) {
-            color = c
-        }
-
-        /** Set the embed color using a Hex string (e.g., "#3498db"). */
-        fun color(hex: String) {
-            val h = hex.removePrefix("#")
-            color = h.toIntOrNull(16)
-        }
-
-        /** Set the embed timestamp (ISO8601 string). */
-        fun timestamp(isoTimestamp: String) {
-            timestamp = isoTimestamp
-        }
-
-        /** Set the embed timestamp from epoch milliseconds. */
-        fun timestamp(millis: Long) {
-            timestamp = Instant.ofEpochMilli(millis).toString()
-        }
-
-        /** Set the embed timestamp to the current time. */
-        fun timestampNow() {
-            timestamp = Instant.now().toString()
-        }
-
-        /** Set the embed image URL. */
-        fun image(url: String) {
-            image = buildJsonObject { put("url", url) }
-        }
-
-        /** Set the embed thumbnail URL. */
-        fun thumbnail(url: String) {
-            thumbnail = buildJsonObject { put("url", url) }
-        }
-
-        /** Configure the embed footer. */
-        fun footer(block: FooterBuilder.() -> Unit) {
-            val builder = FooterBuilder()
-            builder.block()
-            footer = builder.build()
-        }
-
-        /** Configure the embed author. */
-        fun author(block: AuthorBuilder.() -> Unit) {
-            val builder = AuthorBuilder()
-            builder.block()
-            author = builder.build()
-        }
-
         /** Add a field to the embed. */
         fun field(name: String, value: String, inline: Boolean = false) {
             fields.add(buildJsonObject {
@@ -194,16 +94,8 @@ class DiscordBuilder {
 
     /** DSL builder for embed footer. */
     class FooterBuilder {
-        private var text: String? = null
-        private var iconUrl: String? = null
-
-        fun text(t: String) {
-            text = t
-        }
-
-        fun iconUrl(url: String) {
-            iconUrl = url
-        }
+        var text: String? = null
+        var iconUrl: String? = null
 
         fun build(): JsonObject = buildJsonObject {
             text?.let { put("text", it) }
@@ -213,21 +105,9 @@ class DiscordBuilder {
 
     /** DSL builder for embed author. */
     class AuthorBuilder {
-        private var name: String? = null
-        private var url: String? = null
-        private var iconUrl: String? = null
-
-        fun name(n: String) {
-            name = n
-        }
-
-        fun url(u: String) {
-            url = u
-        }
-
-        fun iconUrl(url: String) {
-            iconUrl = url
-        }
+        var name: String? = null
+        var url: String? = null
+        var iconUrl: String? = null
 
         fun build(): JsonObject = buildJsonObject {
             name?.let { put("name", it) }
@@ -238,21 +118,9 @@ class DiscordBuilder {
 
     /** DSL builder for embed fields. */
     class FieldBuilder {
-        private var name: String? = null
-        private var value: String? = null
-        private var inline: Boolean? = null
-
-        fun name(n: String) {
-            name = n
-        }
-
-        fun value(v: String) {
-            value = v
-        }
-
-        fun inline(i: Boolean) {
-            inline = i
-        }
+        var name: String? = null
+        var value: String? = null
+        var inline: Boolean? = null
 
         fun build(): JsonObject = buildJsonObject {
             name?.let { put("name", it) }
@@ -271,38 +139,10 @@ class DiscordBuilder {
      * Reference: https://discord.com/developers/docs/resources/channel#allowed-mentions-object
      */
     class AllowedMentionsBuilder {
-        private val parse = mutableListOf<String>()
-        private val roles = mutableListOf<String>()
-        private val users = mutableListOf<String>()
-        private var repliedUser: Boolean? = null
-
-        /** Allow mentioning @everyone and @here. */
-        fun everyone() {
-            parse.add("everyone")
-        }
-
-        /**
-         * Specify specific role IDs that can be mentioned in the message content.
-         * This prevents accidental mass mentions while allowing specific ones.
-         */
-        fun roles(vararg ids: String) {
-            roles.addAll(ids)
-        }
-
-        /**
-         * Specify specific user IDs that can be mentioned in the message content.
-         */
-        fun users(vararg ids: String) {
-            users.addAll(ids)
-        }
-
-        /**
-         * Set whether to mention the author of the message being replied to.
-         * (Relevant if this webhook is mimicking a reply).
-         */
-        fun repliedUser(replied: Boolean) {
-            repliedUser = replied
-        }
+        val parse = mutableListOf<String>()
+        val roles = mutableListOf<String>()
+        val users = mutableListOf<String>()
+        var repliedUser: Boolean? = null
 
         fun build(): JsonObject = buildJsonObject {
             if (parse.isNotEmpty()) put("parse", JsonArray(parse.map { JsonPrimitive(it) }))
@@ -311,4 +151,172 @@ class DiscordBuilder {
             repliedUser?.let { put("replied_user", it) }
         }
     }
+}
+
+/** Set the message username that will appear in Discord. */
+fun DiscordBuilder.username(u: String) {
+    username = u
+}
+
+/** Set the main content text for the message. */
+fun DiscordBuilder.content(c: String) {
+    content = c
+}
+
+/** Set the avatar URL for the message. */
+fun DiscordBuilder.avatarUrl(url: String) {
+    avatarUrl = url
+}
+
+/** Set if the message should be Text-to-Speech (TTS). */
+fun DiscordBuilder.tts(enabled: Boolean) {
+    tts = enabled
+}
+
+/**
+ * Set the thread name (only for Forum or Media channels).
+ * This will create a new thread with this name.
+ */
+fun DiscordBuilder.threadName(name: String) {
+    threadName = name
+}
+
+/** Configure allowed mentions for the message. */
+fun DiscordBuilder.allowedMentions(block: DiscordBuilder.AllowedMentionsBuilder.() -> Unit) {
+    val b = DiscordBuilder.AllowedMentionsBuilder()
+    b.block()
+    allowedMentions = b.build()
+}
+
+/** Set the embed title. */
+fun DiscordBuilder.EmbedBuilder.title(t: String) {
+    title = t
+}
+
+/** Set the embed description. */
+fun DiscordBuilder.EmbedBuilder.description(d: String) {
+    description = d
+}
+
+/** Set the embed URL. */
+fun DiscordBuilder.EmbedBuilder.url(u: String) {
+    url = u
+}
+
+/** Set the embed color (RGB integer). */
+fun DiscordBuilder.EmbedBuilder.color(c: Int) {
+    color = c
+}
+
+/** Set the embed color using a Hex string (e.g., "#3498db"). */
+fun DiscordBuilder.EmbedBuilder.color(hex: String) {
+    val h = hex.removePrefix("#")
+    color = h.toIntOrNull(16)
+}
+
+/** Set the embed timestamp (ISO8601 string). */
+fun DiscordBuilder.EmbedBuilder.timestamp(isoTimestamp: String) {
+    timestamp = isoTimestamp
+}
+
+/** Set the embed timestamp from epoch milliseconds. */
+fun DiscordBuilder.EmbedBuilder.timestamp(millis: Long) {
+    timestamp = Instant.ofEpochMilli(millis).toString()
+}
+
+/** Set the embed timestamp to the current time. */
+fun DiscordBuilder.EmbedBuilder.timestampNow() {
+    timestamp = Instant.now().toString()
+}
+
+/** Set the embed image URL. */
+fun DiscordBuilder.EmbedBuilder.image(url: String) {
+    image = buildJsonObject { put("url", url) }
+}
+
+/** Set the embed thumbnail URL. */
+fun DiscordBuilder.EmbedBuilder.thumbnail(url: String) {
+    thumbnail = buildJsonObject { put("url", url) }
+}
+
+/** Configure the embed footer. */
+fun DiscordBuilder.EmbedBuilder.footer(block: DiscordBuilder.FooterBuilder.() -> Unit) {
+    val builder = DiscordBuilder.FooterBuilder()
+    builder.block()
+    footer = builder.build()
+}
+
+/** Configure the embed author. */
+fun DiscordBuilder.EmbedBuilder.author(block: DiscordBuilder.AuthorBuilder.() -> Unit) {
+    val builder = DiscordBuilder.AuthorBuilder()
+    builder.block()
+    author = builder.build()
+}
+
+/** Set the footer text. */
+fun DiscordBuilder.FooterBuilder.text(t: String) {
+    text = t
+}
+
+/** Set the footer icon URL. */
+fun DiscordBuilder.FooterBuilder.iconUrl(url: String) {
+    iconUrl = url
+}
+
+/** Set the embed author name. */
+fun DiscordBuilder.AuthorBuilder.name(n: String) {
+    name = n
+}
+
+/** Set the embed author URL. */
+fun DiscordBuilder.AuthorBuilder.url(u: String) {
+    url = u
+}
+
+/** Set the embed author icon URL. */
+fun DiscordBuilder.AuthorBuilder.iconUrl(url: String) {
+    iconUrl = url
+}
+
+/** Set the embed field name. */
+fun DiscordBuilder.FieldBuilder.name(n: String) {
+    name = n
+}
+
+/** Set the embed field value. */
+fun DiscordBuilder.FieldBuilder.value(v: String) {
+    value = v
+}
+
+/** Set the embed field inline flag. */
+fun DiscordBuilder.FieldBuilder.inline(i: Boolean) {
+    inline = i
+}
+
+/** Allow mentioning @everyone and @here. */
+fun DiscordBuilder.AllowedMentionsBuilder.everyone() {
+    parse.add("everyone")
+}
+
+/**
+ * Specify specific role IDs that can be mentioned in the message content.
+ * This prevents accidental mass mentions while allowing specific ones.
+ */
+fun DiscordBuilder.AllowedMentionsBuilder.roles(vararg ids: String) {
+    roles.addAll(ids)
+}
+
+/**
+ * Specify specific user IDs that can be mentioned in the message content.
+ */
+fun DiscordBuilder.AllowedMentionsBuilder.users(vararg ids: String) {
+    users.addAll(ids)
+}
+
+/**
+ * Set whether to mention the author of the message being replied to.
+ * (Relevant if this webhook is mimicking a reply).
+ */
+fun DiscordBuilder.AllowedMentionsBuilder.repliedUser(replied: Boolean) {
+    repliedUser = replied
 }
