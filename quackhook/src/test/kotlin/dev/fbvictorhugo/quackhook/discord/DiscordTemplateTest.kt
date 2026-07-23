@@ -18,6 +18,55 @@ import org.junit.Test
 class DiscordTemplateTest {
 
     @Test
+    fun `should support property-style DSL assignment for Discord content and embed fields`() {
+        val builder = DiscordBuilder().apply {
+            username = "Quack"
+            content = "Hello"
+            avatarUrl = "http://avatar.url"
+            tts = true
+            threadName = "My Thread"
+            allowedMentions {
+                everyone()
+                roles("123", "456")
+                users("789")
+                repliedUser(false)
+            }
+            embed {
+                title = "Embed Title"
+                description = "Embed Desc"
+                url = "http://embed.url"
+                color = 0xFFFFFF
+                timestamp = "2024-06-01T12:00:00Z"
+                image("http://image.url")
+                thumbnail("http://thumb.url")
+                author {
+                    name("Author")
+                    url("http://author.url")
+                    iconUrl("http://author.icon")
+                }
+                footer {
+                    text("Footer")
+                    iconUrl("http://footer.icon")
+                }
+                field("f1", "v1", true)
+                field {
+                    name("f2")
+                    value("v2")
+                    inline(false)
+                }
+            }
+        }
+
+        val json = builder.build().toJson()
+
+        assertEquals("Quack", json["username"]?.jsonPrimitive?.content)
+        assertEquals("Hello", json["content"]?.jsonPrimitive?.content)
+        assertEquals("http://avatar.url", json["avatar_url"]?.jsonPrimitive?.content)
+        assertEquals(true, json["tts"]?.jsonPrimitive?.boolean)
+        assertEquals("My Thread", json["thread_name"]?.jsonPrimitive?.content)
+    }
+
+    @Test
     fun `should build correct Discord payload to real send`() {
         val webhookUrl = "https://discord.com/api/webhooks/......"
         val quackHook = QuackHook(webhookUrl)
