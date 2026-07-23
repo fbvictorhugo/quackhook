@@ -1,5 +1,11 @@
 # 🦆 QuackHook
 
+![Status](https://img.shields.io/badge/status-in%20development-yellow)
+![GitHub License](https://img.shields.io/github/license/fbvictorhugo/totem-core)
+![Open Source](https://img.shields.io/badge/Open%20Source-Yes-green)
+![Kotlin](https://img.shields.io/badge/framework-Kotlin-purple)
+![AI Assisted](https://img.shields.io/badge/AI-Assisted-0A66C2)
+
 **QuackHook** is a lightweight, high-performance, and type-safe webhook client for Kotlin. It provides a beautiful DSL to craft and send payloads to various services with minimal boilerplate.
 
 Built with **Kotlin Coroutines** and **OkHttp**, it's designed to be easily integrated into any Kotlin project, whether you're building a backend service, a monitoring tool, or just want to send automated notifications.
