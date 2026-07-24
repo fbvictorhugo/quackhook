@@ -128,3 +128,23 @@ jobs:
             git push origin "$TAG_NAME"
             echo "Created and pushed tag ${TAG_NAME}"
           fi
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          TAG_NAME="v${PUBLISH_VERSION}"
+
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Release ${TAG_NAME} already exists. Updating generated notes."
+            gh release edit "$TAG_NAME" --latest --generate-notes
+          else
+            echo "Creating release ${TAG_NAME}"
+            gh release create "$TAG_NAME" \
+              --title "$TAG_NAME" \
+              --generate-notes \
+              --latest
+          fi

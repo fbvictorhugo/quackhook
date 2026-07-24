@@ -1,16 +1,20 @@
 # 🦆 QuackHook
 
-![Status](https://img.shields.io/badge/status-in%20development-yellow)
-![GitHub License](https://img.shields.io/github/license/fbvictorhugo/totem-core)
-![Open Source](https://img.shields.io/badge/Open%20Source-Yes-green)
-![Kotlin](https://img.shields.io/badge/framework-Kotlin-purple)
-![AI Assisted](https://img.shields.io/badge/AI-Assisted-0A66C2)
+[![Release](https://img.shields.io/github/v/release/fbvictorhugo/quackhook?style=flat)](https://github.com/fbvictorhugo/quackhook/releases)
+[![Maven Package](https://img.shields.io/badge/GitHub%20Packages-Available-29903B?logo=github)](https://github.com/fbvictorhugo/quackhook/packages)
+[![License](https://img.shields.io/github/license/fbvictorhugo/quackhook?style=flat)](https://github.com/fbvictorhugo/quackhook/blob/main/LICENSE)
+![Language](https://img.shields.io/badge/language-Kotlin-7F52FF?style=flat&logo=kotlin&logoColor=white)
+![AI Assisted](https://img.shields.io/badge/AI-Assisted-0A66C2?style=flat)
 
-**QuackHook** is a lightweight, high-performance, and type-safe webhook client for Kotlin. It provides a beautiful DSL to craft and send payloads to various services with minimal boilerplate.
+**QuackHook** is a lightweight, high-performance, and type-safe webhook client for Kotlin.
+It provides a beautiful DSL to craft and send payloads to various services with minimal boilerplate.
 
-Built with **Kotlin Coroutines** and **OkHttp**, it's designed to be easily integrated into any Kotlin project, whether you're building a backend service, a monitoring tool, or just want to send automated notifications.
+Built with **Kotlin Coroutines** and **OkHttp**, it's designed to be easily integrated into any
+Kotlin project, whether you're building a backend service, a monitoring tool, or just want to send
+automated notifications.
 
-### ✨ Key Features
+## ✨ Highlights
+
 - **🦆 Fluent DSL**: Write clean and readable code to build complex payloads.
 - **🚀 Built for Performance**: Non-blocking requests using Kotlin Coroutines.
 - **🛠️ Extensible**: Easily swap the HTTP transport or add support for new services.
@@ -19,38 +23,51 @@ Built with **Kotlin Coroutines** and **OkHttp**, it's designed to be easily inte
 
 # Flow
 
+## 🔄 Flow
+
 ```mermaid
 flowchart LR
-
-    Event([⚡ Event])
-
-    Builder["🎨 Template"]
-
-    Template["📝 Message Builder"]
-
-    Quack{{🦆 QuackHook}}
-
-    Payload[📄 JSON Payload]
-
-    Destination[(🌐 Webhook Endpoint)]
-
-    Event --> Builder
-    Builder --> Template
-    Template --> Quack
-    Quack --> Payload
-    Payload --> Destination
+    Event([⚡ Event]) --> Builder["🎨 Template"]
+    Builder --> Template["📝 Message Builder"]
+    Template --> Quack{{🦆 QuackHook}}
+    Quack --> Payload[📄 JSON Payload]
+    Payload --> Destination[(🌐 Webhook Endpoint)]
 ```
 
-# Template Supports
+## 🧩 Supported Templates
 
-- [x] Json Message
+- [x] JSON Message
 - [x] Discord
 - [ ] Slack
 - [ ] Microsoft Teams
 
-# Usage
+## 📦 Installation
 
-### JSON:
+To consume the published package from GitHub Packages, add the repository and dependency to your
+`build.gradle.kts`:
+
+```kotlin
+repositories {
+    maven {
+        url = uri("https://maven.pkg.github.com/fbvictorhugo")
+        credentials {
+            username = project.findProperty("gpr.user")?.toString() ?: System.getenv("GITHUB_ACTOR")
+            password = project.findProperty("gpr.key")?.toString() ?: System.getenv("GITHUB_TOKEN")
+        }
+    }
+}
+
+dependencies {
+    implementation("dev.fbvictorhugo:quackhook:x.x.x")
+}
+```
+
+> If you're using GitHub Actions or any environment with a scoped token, define `GITHUB_ACTOR` and
+`GITHUB_TOKEN` or `gpr.user` and `gpr.key` in your `gradle.properties`.
+
+## 🚀 Quick Start
+
+### JSON payload
 
 ```kotlin
 val webhookUrl = "https://amigododev.com/api/hook/83d6d4e7418a47ba"
@@ -66,21 +83,47 @@ val response = runBlocking {
 }
 ```
 
-### Discord:
+### Discord
 
-QuackHook provides a comprehensive DSL that maps directly to the [Discord Webhook API](https://discord.com/developers/docs/resources/webhook#execute-webhook). 
+See: [Intro to Discord Webhooks](https://support.discord.com/hc/articles/228383668)
 
-**Key Discord Capabilities:**
-- **Markdown Support**: Full support for bold, italic, code blocks, and links in content and embeds.
-- **Multiple Embeds**: Send up to 10 rich embeds in a single message.
-- **Smart Timestamps**: Automatic ISO8601 formatting from `Instant` or `Long`.
-- **Advanced Mentions**: Fine-grained control over `@everyone`, roles, and user mentions.
-- **Forum Threads**: Support for the `thread_name` property in Forum channels.
+QuackHook includes a dedicated DSL that maps directly to
+the [Discord Webhook API](https://discord.com/developers/docs/resources/webhook#execute-webhook).
 
-Full usage example with all available features:
+Key Discord capabilities:
+
+- Markdown support in content and embeds
+- Multiple embeds in a single message
+- Smart timestamp formatting from `Instant` or `Long`
+- Fine-grained mention control for `@everyone`, roles, and users
+- Forum thread support via `thread_name`
+
+#### A minimal Discord example:
 
 ```kotlin
-val webhookUrl = "https://discord.com/api/webhooks/......."
+val webhookUrl = "https://discord.com/api/webhooks/..."
+val quackHook = QuackHook(webhookUrl)
+
+runBlocking {
+    quackHook.send {
+        discord {
+            username("Quack Commander")
+            content("Greetings from the pond! 🦆✨")
+
+            embed {
+                title("QuackHook")
+                description("A lightweight webhook client for Kotlin.")
+            }
+        }
+    }
+}
+```
+
+<details>
+<summary><bold>Show the complete Discord example</bold></summary>
+
+```kotlin
+val webhookUrl = "https://discord.com/api/webhooks/..."
 val quackHook = QuackHook(webhookUrl)
 
 val response = runBlocking {
@@ -100,7 +143,7 @@ val response = runBlocking {
                 description("Simple, elegant, and extensible webhook client for Kotlin.")
                 url("https://github.com/fbvictorhugo/quackhook")
 
-                color("#F1C40F") // Yellow like a duck's beak!
+                color("#F1C40F")
 
                 author {
                     name("Duck Duck")
@@ -109,7 +152,6 @@ val response = runBlocking {
                 }
 
                 thumbnail("https://picsum.photos/200")
-
 
                 field(
                     "⭐ Star us on GitHub",
@@ -132,10 +174,9 @@ val response = runBlocking {
                     iconUrl("https://picsum.photos/200")
                 }
 
-                timestampNow() // timestamp("2024-06-01T12:00:00Z") or timestamp(1231233123)
+                timestampNow()
             }
 
-            // A second embed for extra "Quack"
             embed {
                 description("Join our community and help us build the best webhook library in the pond! 🌊")
                 color("#3498DB")
@@ -147,15 +188,14 @@ val response = runBlocking {
 
 ![DiscordMessage](/screenshots/discord_message.png)
 
-# 💡 Testing tip
+</details>
 
-For quick manual testing, use the public test endpoint at https://amigododev.com/webhook-catcher. It
-accepts JSON payloads and is useful to verify requests without configuring a real service.
+---
 
 # HTTP client
 
-QuackHook uses **OkHttp (okhttp3)** as its HTTP client. This provides a fast and reliable transport
-for webhook delivery. You can replace or customize the HTTP client if needed in advanced setups.
+QuackHook uses OkHttp as its transport layer, which provides a fast and reliable delivery mechanism.
+If needed, you can replace or customize the HTTP client in advanced setups.
 
 ```kotlin
 val customClient = OkHttpClient.Builder()
@@ -164,3 +204,9 @@ val customClient = OkHttpClient.Builder()
 
 val quackHook = QuackHook(webhookUrl, OkHttpTransport(customClient))
 ```
+
+# 💡 Testing Tip
+
+For quick manual testing, use the public test endpoint at https://amigododev.com/webhook-catcher.
+It accepts JSON payloads and is useful to verify requests without configuring a real service.
+
